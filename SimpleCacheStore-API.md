@@ -62,7 +62,7 @@ There are also two contants for the **cache mode**:
 * Rebuild
 * Snapshot
 
-For further information take a look at the [Readme.md](https://github.com/Mo0812/SimpleCacheStore/Readme.md)
+For further information take a look at the [Readme.md](https://github.com/Mo0812/SimpleCacheStore/README.md)
 
 ## Save objects to SimpleCacheStore
 
