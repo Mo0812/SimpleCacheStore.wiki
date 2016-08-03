@@ -1,5 +1,16 @@
 # SimpleCacheStore API
 
+Here is a short overview how to use SimpleCacheStore and which methods are defined. It also shows you some short examples.
+
+## Table of Contents
+* [Prepare your objects via NSCoding](#prepare-your-objects-via-nscoding)
+* [Instance SimpleCacheStore via SCManager](#instance-simplecachestore-via-scmanager)
+* [Save objects to SimpleCacheStore](#save-objects-to-simplecachestore)
+* [Retrieve objects from SimpleCacheStore](#retrieve-objects-from-simplecachestore)
+    * [Synchronous way](#synchronous-way)
+    * [Asynchronous way](#asynchronous-way)
+* [Further methods for managing your SimpleCacheStore instance](#further-methods-for-managing-your-simplecachestore-instance)
+
 ## Prepare your objects via NSCoding
 
 If you want to store an object in SimpleCacheStore you have to implement the NSCoding protocol. The following code shows you an example:
