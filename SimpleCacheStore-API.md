@@ -1,5 +1,41 @@
 # SimpleCacheStore API
 
+## Prepare your objects via NSCoding
+
+If you want to store an object in SimpleCacheStore you have to implement the NSCoding protocol. The following code shows you an example:
+
+```swift
+import Foundation
+import UIKit
+
+class TestObject: NSObject, NSCoding {
+
+    var title: String
+    var image: UIImage
+
+    init(title: String, image: UIImage) {
+        self.title = title
+        self.image = image
+    }
+
+    required convenience init?(coder aDecoder: NSCoder) {
+        guard let title = aDecoder.decodeObjectForKey("title") as? String,
+            let image = aDecoder.decodeObjectForKey("image") as? UIImage
+            else {
+                return nil
+        }
+
+        self.init(title: title, image: image)
+    }
+
+    func encodeWithCoder(aCoder: NSCoder) {
+        aCoder.encodeObject(self.title, forKey: "title")
+        aCoder.encodeObject(self.image, forKey: "image")
+    }
+}
+```
+SimpleCacheStore treat every given object as NSObject, **you have to typecast an retrieving object in your app back to the object type you have store it**. This flaw you have to keep in mind. Clear defined keys can help you to manage this.
+
 ## Instance SimpleCacheStore via SCManager
 
 ```Swift
@@ -26,7 +62,7 @@ Once you have instance SCManager you can save your objects into it via:
 
 ```swift
 let scmanager = SCManager( .Rebuild, limit: 1000)
-if scmanager.save(forKey: "My Identifier", object: NSObject()) {
+if scmanager.save(forKey: "My Identifier", object: TestObject("My Object", image: UIImage(named: "test"))) {
     print("Object saved successfully")
 } else {
     print("Saving failed")
@@ -47,7 +83,7 @@ get(forKey: String) -> NSObject?
 Example:
 ```swift
 let scmanager = SCManager( .Rebuild, limit: 1000)
-if let myObject = scmanager.get("My Identifier") {
+if let myObject = scmanager.get("My Identifier") as? TestObject {
     print("Object found and retrievied correct")
 } else {
     print("Object not found")
@@ -65,14 +101,12 @@ Example:
 let scmanager = SCManager( .Rebuild, limit: 1000)
 scmanager.get("My Identifier", answer: {
    success, object in
-   if let myObject = object {
+   if let myObject = object as? TestObject {
       print("Object retrieved")
    } else {
       print("Object not found")
    }
 })
 ```
-
-## Prepare your objects via NSCoding
 
 ## Further methods for managing your SimpleCacheStore instance
