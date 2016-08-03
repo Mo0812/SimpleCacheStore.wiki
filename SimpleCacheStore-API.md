@@ -1,5 +1,3 @@
-# SimpleCacheStore API
-
 Here is a short overview how to use SimpleCacheStore and which methods are defined. It also shows you some short examples.
 
 ## Table of Contents
