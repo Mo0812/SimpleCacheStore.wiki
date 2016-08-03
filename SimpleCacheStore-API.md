@@ -9,7 +9,10 @@ Here is a short overview how to use SimpleCacheStore and which methods are defin
 * [Retrieve objects from SimpleCacheStore](#retrieve-objects-from-simplecachestore)
     * [Synchronous way](#synchronous-way)
     * [Asynchronous way](#asynchronous-way)
+* [Delete objects from SimpleCacheStore](#delete-objects-from-simplecachestore)
 * [Further methods for managing your SimpleCacheStore instance](#further-methods-for-managing-your-simplecachestore-instance)
+    * [Clear all entries in SimpleCacheStore](#clear-all-entries-in-simplecachestore)
+    * [Get all objects from SimpleCacheStore](#get-all-objects-from-simplecachestore)
 
 ## Prepare your objects via NSCoding
 
@@ -102,6 +105,7 @@ if let myObject = scmanager.get("My Identifier") as? TestObject {
 ```
 
 ### Asynchronous way
+
 The asynchronous **get** method searches the object by a given key and uses a callback with a boolean which dedicates the success and the object as an optional. This way helps you to not block the UI when getting objects from SimpleCacheStore.
 ```swift
 get(forKey: String, answer: (Bool, NSObject?) -> ())
@@ -120,4 +124,47 @@ scmanager.get("My Identifier", answer: {
 })
 ```
 
+## Delete objects from SimpleCacheStore
+
+To delete an once set object use *delete* it removes the object for the given key. It returns if the deletion was successfull or an error occurred, either because there is no object for the given key, or there was a problem in core data.
+```swift
+delete(forKey: String) -> Bool
+```
+
+Example:
+```swift
+let scmanager = SCManager( .Rebuild, limit: 1000)
+if scmanager.delete("My Identifier") {
+    print("Object successfully deleted")
+} else {
+    print("Error, object wasn't deleted")
+}
+```
+
 ## Further methods for managing your SimpleCacheStore instance
+
+### Clear all entries in SimpleCacheStore
+
+*Is not implemented right at the moment.*
+
+### Get all objects from SimpleCacheStore
+
+To get all stored objects at once you can use *getAll*. It will runs on its own thread to not block any other processing. Once all objects are retrieved you can access them via the answer callback. They are stored in an array.
+```swift
+getAll(answer: (Bool, [NSObject]?) -> ())
+```
+
+Example:
+```swift
+let scmanager = SCManager( .Rebuild, limit: 1000)
+scmanager.getAll({
+   success, objects in
+   if let myObjects = objects {
+      print("Objects retrieved")
+   } else {
+      print("Error or no objects in storage")
+   }
+})
+```
+
+_**Important:** This will only works well if you only stored the same type of objects in SimpleCacheStore, or only want to know the size of the stored objects. Think at the typecasting issue!_
