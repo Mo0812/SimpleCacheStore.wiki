@@ -4,9 +4,11 @@ Here is a short overview how to use SimpleCacheStore and which methods are defin
 * [Prepare your objects via NSCoding](#prepare-your-objects-via-nscoding)
 * [Instance SimpleCacheStore via SCManager](#instance-simplecachestore-via-scmanager)
 * [Save objects to SimpleCacheStore](#save-objects-to-simplecachestore)
+    * [Save objects with given label](#save-objects-with-given-label)
 * [Retrieve objects from SimpleCacheStore](#retrieve-objects-from-simplecachestore)
     * [Synchronous way](#synchronous-way)
     * [Asynchronous way](#asynchronous-way)
+    *[Retrieve multiple objects from SimpleCacheStore](#retrieve-multiple-objects-from-simplecachestore)
 * [Delete objects from SimpleCacheStore](#delete-objects-from-simplecachestore)
 * [Further methods for managing your SimpleCacheStore instance](#further-methods-for-managing-your-simplecachestore-instance)
     * [Clear all entries in SimpleCacheStore](#clear-all-entries-in-simplecachestore)
@@ -51,14 +53,14 @@ SimpleCacheStore treat every given object as NSObject, **you have to typecast an
 ## Instance SimpleCacheStore via SCManager
 
 ```Swift
-SCManager() //runs SCManager with cache mode .Rebuild and cache limit 0
-SCManager(cacheMode: CacheMode [.Rebuild | .Snapshot]) //runs SCManager with given CacheMode and cache limit 0
-SCManager(cacheMode: CacheMode [.Rebuild | .Snapshot], limit: Int) //runs SCManager with given CacheMode and given cache limit
+SCManager() //runs SCManager with cache mode .rebuild and cache limit 0
+SCManager(cacheMode: CacheMode [.rebuild | ~~.snapshot~~]) //runs SCManager with given CacheMode and cache limit 0
+SCManager(cacheMode: CacheMode [.rebuild | ~~.snapshot~~], limit: Int) //runs SCManager with given CacheMode and given cache limit
 ```
 
 There are also two contants for the **cache mode**: 
 * Rebuild
-* Snapshot
+* ~~Snapshot~~
 
 For further information take a look at the [Readme.md](https://github.com/Mo0812/SimpleCacheStore/blob/master/README.md)
 
@@ -73,8 +75,27 @@ save(forKey: String, object: NSObject) -> Bool
 Once you have instance SCManager you can save your objects into it via:
 
 ```swift
-let scmanager = SCManager( .Rebuild, limit: 1000)
+let scmanager = SCManager(cacheMode: .rebuild, limit: 1000)
 if scmanager.save(forKey: "My Identifier", object: TestObject("My Object", image: UIImage(named: "test"))) {
+    print("Object saved successfully")
+} else {
+    print("Saving failed")
+}
+```
+
+### Save objects with given label
+
+To retrieve multiple objects you can specify them by a label and query them afterwards by this. This is the easiest way to retrieve a range of objects, just like a list of entities. The label is always a ```String```.
+
+To give an object a label you can use an overloaded kind of the ```save``` function:
+```swift
+save(forKey: String, object: NSObject, label: String) -> Bool
+```
+
+With an instance of the SCManager you can safe an object with a label as following:
+```swift
+let scmanager = SCManager(cacheMode: .rebuild, limit: 1000)
+if scmanager.save(forKey: "My Identifier", object: TestObject("My Object", image: UIImage(named: "test"), label: "friends")) {
     print("Object saved successfully")
 } else {
     print("Saving failed")
@@ -94,7 +115,7 @@ get(forKey: String) -> NSObject?
 
 Example:
 ```swift
-let scmanager = SCManager( .Rebuild, limit: 1000)
+let scmanager = SCManager(cacheMode: .rebuild, limit: 1000)
 if let myObject = scmanager.get("My Identifier") as? TestObject {
     print("Object found and retrievied correct")
 } else {
@@ -111,7 +132,7 @@ get(forKey: String, answer: (Bool, NSObject?) -> ())
 
 Example:
 ```swift
-let scmanager = SCManager( .Rebuild, limit: 1000)
+let scmanager = SCManager(cacheMode: .rebuild, limit: 1000)
 scmanager.get("My Identifier", answer: {
    success, object in
    if let myObject = object as? TestObject {
@@ -122,6 +143,15 @@ scmanager.get("My Identifier", answer: {
 })
 ```
 
+### Retrieve multiple objects from SimpleCacheStore
+
+Once you have specified some objects with a label you can query them with this function:
+```swift
+
+```
+
+You will retrieve an (empty) _Array_ of objects or _nil_ if something went wrong.
+
 ## Delete objects from SimpleCacheStore
 
 To delete an once set object use *delete* it removes the object for the given key. It returns if the deletion was successfull or an error occurred, either because there is no object for the given key, or there was a problem in core data.
@@ -131,7 +161,7 @@ delete(forKey: String) -> Bool
 
 Example:
 ```swift
-let scmanager = SCManager( .Rebuild, limit: 1000)
+let scmanager = SCManager(cacheMode: .rebuild, limit: 1000)
 if scmanager.delete("My Identifier") {
     print("Object successfully deleted")
 } else {
@@ -154,7 +184,7 @@ getAll(answer: (Bool, [NSObject]?) -> ())
 
 Example:
 ```swift
-let scmanager = SCManager( .Rebuild, limit: 1000)
+let scmanager = SCManager(cacheMode: .rebuild, limit: 1000)
 scmanager.getAll({
    success, objects in
    if let myObjects = objects {
