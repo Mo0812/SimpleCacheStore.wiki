@@ -147,7 +147,22 @@ scmanager.get("My Identifier", answer: {
 
 Once you have specified some objects with a label you can query them with this function:
 ```swift
+get(byLabel: String, answer: (Bool, [NSObject]?) -> ())
+```
 
+According to the save example you can retrieve the objects like shown in the next snippet:
+
+```swift
+let scm = SCManager(cacheMode: .rebuild, limit: 1000)
+scm?.get(byLabel: "friends", answer: {
+    success, data in
+    for friend in data {
+      if let obj = friend as! TestObject2 {
+        //operate with the object
+        print(obj.title)
+      }
+    }      
+})
 ```
 
 You will retrieve an (empty) _Array_ of objects or _nil_ if something went wrong.
